@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: replication-updater-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: replication-updater
+  template:
+    metadata:
+      labels:
+        app: replication-updater
+    spec:
+      containers:
+        - name: replication-updater
+          image: registry.gitlab.com/sakundi/root-update-cronjob:latest
+          command: ["node", "scripts/replication-updater.js"]
+          env:
+            - name: REPLICATION_RPC_URL
+              valueFrom:
+                secretKeyRef:
+                  name: replication-updater-secret
+                  key: rpcUrl
+            - name: REPLICATION_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: replication-updater-secret
+                  key: privateKey
+            - name: REPLICATION_NETWORK_KEY
+              value: "blockdagTestnetAddresses"
+            - name: REPLICATION_POLL_INTERVAL_MS
+              value: "10000"
+            - name: REPLICATION_DB_HOST
+              value: "postgres-service"
+            - name: REPLICATION_DB_PORT
+              value: "5432"
+            - name: REPLICATION_DB_NAME
+              value: "zk-passport"
+            - name: REPLICATION_DB_USER
+              value: "zkfirma"
+            - name: REPLICATION_DB_PASSWORD
+              valueFrom:
+                configMapKeyRef:
+                  name: postgres-config
+                  key: POSTGRES_PASSWORD
+            - name: REPLICATION_DB_AUTO_CREATE_TRIGGER
+              value: "true"
+      imagePullSecrets:
+        - name: regcred
