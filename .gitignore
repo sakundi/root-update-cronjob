@@ -1,3 +1,6 @@
 .env*
 yarn.lock
 node_modules
+postgres-configmap.yaml
+replication-updater-secret.yaml
+replication-updater-configmap.yaml
